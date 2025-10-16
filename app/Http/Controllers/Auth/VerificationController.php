@@ -86,7 +86,7 @@ class VerificationController extends Controller
         // Log the user in
         Auth::login($user);
 
-        return redirect('/')->with('success', 'Email verified successfully! Welcome to Infinity!');
+        return redirect('/')->with('success', 'Email verified successfully! Welcome to TechZone!');
     }
 
     public function resendCode(Request $request)

@@ -24,7 +24,7 @@ class ContactController extends Controller
             'message' => 'required|string',
         ]);
     
-        Mail::to('sami.nabhan20@gmail.com')->send(new HelloMail($validated));
+        Mail::to('yazanbassam19@gmail.com')->send(new HelloMail($validated));
     
         return response()->json(['message' => 'Email sent successfully!']);
     }

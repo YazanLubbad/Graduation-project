@@ -146,7 +146,7 @@
             <!-- Temporary Default Images (hidden fields) -->
             <input type="hidden" name="image" value="default.jpg">
 
-            <!-- Product Variants Section - هنا الصور الحقيقية -->
+            <!-- Product Variants Section -->
             <div class="wg-box variants-main-box" id="variantsSection">
                 <div class="variants-intro">
                     <div class="variants-intro-icon">
@@ -157,11 +157,11 @@
                         <p><strong>This is where you upload the actual product images!</strong></p>
                         <p>Select the available options (colors, sizes, storage, etc.), then upload specific images for each variant.</p>
                         <div class="example-box">
-                            <strong>📱 Example: iPhone 17 Pro Max</strong>
+                            <strong>Example: iPhone 17 Pro Max</strong>
                             <ul>
-                                <li>✅ Select Orange → Upload 4-6 photos of the <strong>orange</strong> iPhone</li>
-                                <li>✅ Select Navy → Upload 4-6 photos of the <strong>navy</strong> iPhone</li>
-                                <li>✅ Select White → Upload 4-6 photos of the <strong>white</strong> iPhone</li>
+                                <li>Select Orange, Upload 4-6 photos of the orange iPhone</li>
+                                <li>Select Navy, Upload 4-6 photos of the navy iPhone</li>
+                                <li>Select White, Upload 4-6 photos of the white iPhone</li>
                             </ul>
                         </div>
                     </div>
@@ -277,7 +277,6 @@ function generateVariants() {
     const attrValues = validAttrs.map(attr => attr.values);
     const combos = cartesianProduct(attrValues);
     
-    // Update step indicator
     document.querySelectorAll('.step').forEach((step, idx) => {
         if (idx <= 1) step.classList.add('active');
     });
@@ -456,60 +455,91 @@ function previewVariantImages(variantIndex) {
     }
 }
 
+// OPTIMIZED: دالة السحب والإفلات المحسّنة
 function makeImagesSortable(variantIndex) {
     const preview = document.getElementById('variantPreview' + variantIndex);
     if (!preview) return;
     
     let draggedElement = null;
+    let animationFrame = null;
     
     preview.addEventListener('dragstart', function(e) {
         if (e.target.classList.contains('variant-preview-item')) {
             draggedElement = e.target;
             e.target.classList.add('dragging');
-            e.target.style.opacity = '0.5';
+            
+            requestAnimationFrame(() => {
+                if (draggedElement) {
+                    draggedElement.style.opacity = '0.5';
+                    draggedElement.style.cursor = 'grabbing';
+                }
+            });
         }
     });
     
     preview.addEventListener('dragend', function(e) {
         if (e.target.classList.contains('variant-preview-item')) {
             e.target.classList.remove('dragging');
-            e.target.style.opacity = '1';
+            
+            requestAnimationFrame(() => {
+                e.target.style.opacity = '1';
+                e.target.style.cursor = 'move';
+            });
+            
+            draggedElement = null;
         }
     });
     
+    // Throttle للأداء الأفضل
+    let lastTime = 0;
+    const throttleDelay = 16; // ~60fps
+    
     preview.addEventListener('dragover', function(e) {
         e.preventDefault();
-        const afterElement = getDragAfterElement(preview, e.clientX, e.clientY);
-        if (draggedElement) {
+        
+        const now = Date.now();
+        if (now - lastTime < throttleDelay) return;
+        lastTime = now;
+        
+        if (!draggedElement) return;
+        
+        if (animationFrame) {
+            cancelAnimationFrame(animationFrame);
+        }
+        
+        animationFrame = requestAnimationFrame(() => {
+            const afterElement = getDragAfterElement(preview, e.clientX, e.clientY);
             if (afterElement == null) {
                 preview.appendChild(draggedElement);
             } else {
                 preview.insertBefore(draggedElement, afterElement);
             }
-        }
+        });
     });
     
-    preview.addEventListener('drop', function() {
-        updateBadgeNumbers(variantIndex);
-        reorderFileInput(variantIndex);
+    preview.addEventListener('drop', function(e) {
+        e.preventDefault();
+        requestAnimationFrame(() => {
+            updateBadgeNumbers(variantIndex);
+            reorderFileInput(variantIndex);
+        });
     });
 }
 
+// OPTIMIZED: دالة حساب الموقع المحسّنة
 function getDragAfterElement(container, x, y) {
     const draggableElements = [...container.querySelectorAll('.variant-preview-item:not(.dragging)')];
     
     return draggableElements.reduce((closest, child) => {
         const box = child.getBoundingClientRect();
-        const offsetX = x - box.left - box.width / 2;
-        const offsetY = y - box.top - box.height / 2;
-        const offset = Math.sqrt(offsetX * offsetX + offsetY * offsetY);
+        const offset = y - box.top - box.height / 2;
         
-        if (offset < closest.offset) {
+        if (offset < 0 && offset > closest.offset) {
             return { offset: offset, element: child };
         } else {
             return closest;
         }
-    }, { offset: Number.POSITIVE_INFINITY }).element;
+    }, { offset: Number.NEGATIVE_INFINITY }).element;
 }
 
 function updateBadgeNumbers(variantIndex) {
@@ -839,7 +869,7 @@ function cartesianProduct(arrays) {
     padding: 30px;
 }
 
-/* Variant Images - القسم الأهم */
+/* Variant Images */
 .variant-images-main {
     background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
     border: 3px solid #3b82f6;
@@ -981,12 +1011,13 @@ function cartesianProduct(arrays) {
     font-size: 20px;
 }
 
-/* Preview Grid */
+/* Preview Grid - OPTIMIZED */
 .variant-preview-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
     gap: 15px;
     margin-top: 20px;
+    isolation: isolate;
 }
 
 .variant-preview-item {
@@ -997,6 +1028,11 @@ function cartesianProduct(arrays) {
     border: 4px solid #10b981;
     box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
     animation: fadeIn 0.3s ease;
+    cursor: move;
+    user-select: none;
+    transition: transform 0.15s ease-out, opacity 0.15s ease-out;
+    will-change: transform, opacity;
+    touch-action: none;
 }
 
 @keyframes fadeIn {
@@ -1008,6 +1044,18 @@ function cartesianProduct(arrays) {
         opacity: 1;
         transform: scale(1);
     }
+}
+
+.variant-preview-item:hover {
+    transform: scale(1.02);
+}
+
+.variant-preview-item.dragging {
+    opacity: 0.5 !important;
+    cursor: grabbing !important;
+    z-index: 1000;
+    transform: scale(1.05) !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.25);
 }
 
 .variant-preview-item img {
@@ -1048,6 +1096,12 @@ function cartesianProduct(arrays) {
 .preview-overlay i {
     color: white;
     font-size: 24px;
+}
+
+.preview-overlay i.icon-move::before {
+    content: "⇄";
+    font-size: 28px;
+    font-weight: bold;
 }
 
 /* Variant Details Section */
@@ -1231,11 +1285,6 @@ function cartesianProduct(arrays) {
     animation: slideInUp 0.4s ease;
 }
 
-/* Smooth transitions */
-* {
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-}
-
 /* Focus styles for accessibility */
 input[type="checkbox"]:focus,
 input[type="file"]:focus + label,
@@ -1243,50 +1292,6 @@ input[type="file"]:focus + label,
 button:focus {
     outline: 2px solid #3b82f6;
     outline-offset: 2px;
-}
-
-/* Loading state (optional enhancement) */
-.variant-upload-box.uploading {
-    pointer-events: none;
-    opacity: 0.6;
-}
-
-.variant-upload-box.uploading::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 40px;
-    height: 40px;
-    border: 4px solid #3b82f6;
-    border-top-color: transparent;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to {
-        transform: translate(-50%, -50%) rotate(360deg);
-    }
-}
-.variant-preview-item {
-    cursor: move;
-    user-select: none;
-}
-
-.variant-preview-item:hover {
-    transform: scale(1.02);
-}
-
-.variant-preview-item.dragging {
-    opacity: 0.5;
-}
-
-.preview-overlay i.icon-move::before {
-    content: "⇄";
-    font-size: 28px;
-    font-weight: bold;
 }
 </style>
 @endpush

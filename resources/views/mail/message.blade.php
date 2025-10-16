@@ -16,7 +16,7 @@
     <div class="email-container">
         <!-- Header -->
         <div class="email-header">
-            Sami Technology Store - New Contact Message
+            TechZone Store - New Contact Message
         </div>
 
         <!-- Body -->
@@ -30,7 +30,7 @@
 
         <!-- Footer -->
         <div class="email-footer">
-            © 2025 Infinity Co. - Designed by Sami W. Nabhan
+            © 2025 TechZone Co.
         </div>
     </div>
 </body>

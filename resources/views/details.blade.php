@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Sami Store | Product Details')
+@section('title', 'TechZone Store | Product Details')
 @section('content')
 <style>
   .filled-heart{

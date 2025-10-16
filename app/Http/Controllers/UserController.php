@@ -139,8 +139,8 @@ class UserController extends Controller
                 ], function ($message) use ($pendingUpdate) {
                     $message->to($pendingUpdate['email'])
                         ->subject('Email Verification - Account Update')
-                        ->from(config('mail.from.address', 'noreply@samistore.com'), 
-                                config('mail.from.name', 'Sami Store'));
+                        ->from(config('mail.from.address', 'noreply@TechZonestore.com'), 
+                                config('mail.from.name', 'TechZone Store'));
                 });
 
 
@@ -241,8 +241,8 @@ public function resendEmailVerification()
         ], function ($message) use ($pendingUpdate) {
             $message->to($pendingUpdate['email'])
                    ->subject('Email Verification - Account Update (Resend)')
-                   ->from(config('mail.from.address', 'noreply@samistore.com'), 
-                          config('mail.from.name', 'Sami Store'));
+                   ->from(config('mail.from.address', 'noreply@TechZonestore.com'), 
+                          config('mail.from.name', 'TechZone Store'));
         });
 
         return back()->with('success', 'New verification code sent to your email: ' . $pendingUpdate['email']);
@@ -332,7 +332,6 @@ public function resendEmailVerification()
         return view('user.order-details', compact('order'));
     }
 
-    // طريقة للاختبار (احذفها بعد حل المشكلة)
     public function testEmailConfiguration()
     {
         try {
@@ -347,7 +346,7 @@ public function resendEmailVerification()
             ];
 
             // اختبار إرسال إيميل بسيط
-            Mail::raw('This is a test email from Sami Store', function ($message) {
+            Mail::raw('This is a test email from TechZone Store', function ($message) {
                 $message->to(Auth::user()->email)
                        ->subject('Test Email Configuration');
             });

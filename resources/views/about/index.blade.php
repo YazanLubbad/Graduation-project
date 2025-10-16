@@ -1,5 +1,5 @@
 @extends('layouts.app')
-@section('title', 'Sami Store | About Us')
+@section('title', 'TechZone Store | About Us')
 
 @section('content')
 <style>
@@ -40,13 +40,13 @@
         <div class="row align-items-center mb-5">
             <div class="col-md-6">
                 <img src="{{ asset('assets/images/about/store-front.png') }}" 
-                     alt="Sami Store" 
+                     alt="TechZone Store" 
                      class="img-fluid rounded-3 shadow-sm">
             </div>
             <div class="col-md-6">
-                <h3 class="mb-3">Welcome to Sami Store</h3>
+                <h3 class="mb-3">Welcome to TechZone Store</h3>
                 <p>
-                    Sami Store is your trusted online destination for quality products, 
+                    TechZone Store is your trusted online destination for quality products, 
                     seamless shopping experience, and excellent customer service. 
                     Since our launch, we’ve been committed to offering a wide variety 
                     of products at fair prices, making shopping simple and enjoyable.
@@ -98,12 +98,12 @@
             <div class="col-md-6 order-md-1">
                 <h3 class="mb-3">Meet Our Team</h3>
                 <p>
-                    Behind Sami Store is a passionate team that works hard to ensure 
+                    Behind TechZone Store is a passionate team that works hard to ensure 
                     you have the best shopping experience. From sourcing quality products 
                     to providing excellent support, our team is here for you every step of the way.
                 </p>
                 <p>
-                    Thank you for trusting us and being part of the Sami Store family.
+                    Thank you for trusting us and being part of the TechZone Store family.
                 </p>
             </div>
         </div>

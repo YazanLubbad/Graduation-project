@@ -381,7 +381,7 @@
     }
 
     .logo__image {
-      max-width: 220px;
+      max-width: 170px;
     }
   </style>
 
@@ -396,7 +396,7 @@
 
       <div class="logo">
         <a href="{{ route('home.index') }}">
-          <img src="{{ asset('assets/images/sami-logo.png') }}" alt="Uomo" class="logo__image d-block" />
+          <img src="{{ asset('assets/images/techzone.png') }}" alt="Uomo" class="logo__image d-block" />
         </a>
       </div>
 
@@ -575,7 +575,7 @@
       <div class="header-desk header-desk_type_1">
         <div class="logo">
           <a href="{{ route('home.index') }}">
-            <img src="{{ asset('assets/images/sami-logo.png') }}" alt="Uomo" class="logo__image d-block" />
+            <img src="{{ asset('assets/images/techzone.png') }}" alt="Uomo" class="logo__image d-block" />
           </a>
         </div>
 
@@ -739,12 +739,12 @@
         <div class="footer-column footer-store-info col-12 mb-4 mb-lg-0">
           <div class="logo">
             <a href="{{ route('home.index') }}">
-              <img src="{{ asset('assets/images/sami-logo.png') }}" alt="sami-logo" class="logo__image d-block" />
+              <img src="{{ asset('assets/images/techzone.png') }}" alt="TechZone-logo" class="logo__image d-block" />
             </a>
           </div>
           <p class="footer-address">Palestaine, Gaza City, CA 00000</p>
-          <p class="m-0"><strong class="fw-medium">sami@infinet.ps</strong></p>
-          <p><strong class="fw-medium">+972 599-30-29-30</strong></p>
+          <p class="m-0"><strong class="fw-medium">support@techzone.com</strong></p>
+          <p><strong class="fw-medium">+972 599-12-34-56</strong></p>
 
           <ul class="social-links list-unstyled d-flex flex-wrap mb-0">
             <li>
@@ -841,7 +841,7 @@
 
     <div class="footer-bottom">
       <div class="container d-md-flex align-items-center">
-        <span class="footer-copyright me-auto">©2025 Infinity Co.</span>
+        <span class="footer-copyright me-auto">©2025 TechZone Co.</span>
         <div class="footer-settings d-md-flex align-items-center">
           <a href="privacy-policy.html">Privacy Policy</a> &nbsp;|&nbsp; <a href="terms-conditions.html">Terms &amp;
             Conditions</a>

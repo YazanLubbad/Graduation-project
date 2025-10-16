@@ -10,7 +10,7 @@
     <title>@yield('title', config('app.name'))</title>
 
     <meta http-equiv="content-type" content="text/html; charset=utf-8" />
-    <meta name="author" content="Sami Store" />
+    <meta name="author" content="TechZone Store" />
     <link rel="stylesheet" type="text/css" href="{{ asset('css/animate.min.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('css/animation.css') }}">
     <link rel="stylesheet" type="text/css" href="{{ asset('css/bootstrap.css') }}">
@@ -39,8 +39,8 @@
                 <div class="section-menu-left">
                     <div class="box-logo">
                         <a href="{{ route('admin.index') }}" id="site-logo-inner">
-                            <img class="" id="logo_header_mobile" alt="" src="{{ asset('images/logo/sami-logo.png') }}"
-                                data-light="{{ asset('images/logo/sami-logo.png') }}" data-dark="{{ asset('images/logo/sami-logo.png') }}">
+                            <img class="" id="logo_header_mobile" alt="" src="{{ asset('images/logo/techzone.png') }}"
+                                data-light="{{ asset('images/logo/techzone.png') }}" data-dark="{{ asset('images/logo/techzone.png') }}">
                         </a>
                         <div class="button-show-hide">
                             <i class="icon-menu-left"></i>
@@ -191,9 +191,9 @@
                         <div class="wrap">
                             <div class="header-left">
                                 <a href="index-2.html">
-                                    <img class="" id="logo_header_mobile" alt="" src="{{ asset('images/logo/sami-logo.png') }}"
-                                        data-light="{{ asset('images/logo/sami-logo.png') }}" data-dark="{{ asset('images/logo/sami-logo.png') }}"
-                                        data-width="154px" data-height="52px" data-retina="{{ asset('images/logo/sami-logo.png') }}">
+                                    <img class="" id="logo_header_mobile" alt="" src="{{ asset('images/logo/techzone.png') }}"
+                                        data-light="{{ asset('images/logo/techzone.png') }}" data-dark="{{ asset('images/logo/techzone.png') }}"
+                                        data-width="154px" data-height="52px" data-retina="{{ asset('images/logo/techzone.png') }}">
                                 </a>
                                 <div class="button-show-hide">
                                     <i class="icon-menu-left"></i>

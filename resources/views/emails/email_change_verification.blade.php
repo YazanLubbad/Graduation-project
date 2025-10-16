@@ -77,8 +77,8 @@
         <p>If you didn’t request this change, please ignore this email.</p>
 
         <div class="footer">
-            <p>This is an automated email from Sami Store. Please do not reply to this email.</p>
-            <p>&copy; {{ date('Y') }} Sami Store. All rights reserved.</p>
+            <p>This is an automated email from TechZone Store. Please do not reply to this email.</p>
+            <p>&copy; {{ date('Y') }} TechZone Store. All rights reserved.</p>
         </div>
     </div>
 </body>

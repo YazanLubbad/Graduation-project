@@ -111,7 +111,7 @@
         </div>
         
         <div class="footer">
-            <p>&copy; {{ date('Y') }} Sami Store. All rights reserved.</p>
+            <p>&copy; {{ date('Y') }} TechZone Store. All rights reserved.</p>
             <p>This is an automated message, please do not reply to this email.</p>
         </div>
     </div>
