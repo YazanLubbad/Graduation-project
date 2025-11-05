@@ -4,12 +4,17 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Address;
+use Illuminate\Support\Facades\Auth;
 
 class AddressController extends Controller
 {
     public function index()
     {
-        $addresses = Address::orderBy('is_default', 'desc')->latest()->get();
+        $addresses = Address::where('user_id', Auth::id())
+            ->orderBy('is_default', 'desc')
+            ->latest()
+            ->get();
+
         return view('addresses.index', compact('addresses'));
     }
 
@@ -36,7 +41,7 @@ class AddressController extends Controller
             Address::where('is_default', true)->update(['is_default' => false]);
         }
 
-        Address::create($request->all());
+        Address::create(array_merge($request->all(), ['user_id' => Auth::id()]));
 
         return redirect()->route('addresses.index')->with('success', 'Address added successfully');
     }

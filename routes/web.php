@@ -34,7 +34,6 @@ Route::post('password/email', [App\Http\Controllers\Auth\LoginController::class,
 Route::get('password/reset/{token}', [App\Http\Controllers\Auth\LoginController::class, 'showResetForm'])->name('password.reset');
 Route::post('password/reset', [App\Http\Controllers\Auth\LoginController::class, 'reset'])->name('password.update');
 
-
 Route::middleware(['guest'])->group(function () {
     Route::get('/verify', [App\Http\Controllers\Auth\VerificationController::class, 'showVerificationForm'])
         ->name('verify.form');

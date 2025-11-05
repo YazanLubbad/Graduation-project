@@ -54,9 +54,9 @@ class UserController extends Controller
         if ($validatedData['email'] !== $user->email) {
             // تحقق إضافي من عدم وجود الإيميل (للتأكد المضاعف)
             $emailExists = User::where('email', $validatedData['email'])
-                              ->where('id', '!=', $user->id)
-                              ->exists();
-            
+                ->where('id', '!=', $user->id)
+                ->exists();
+
             if ($emailExists) {
                 if ($request->ajax()) {
                     return response()->json([
@@ -64,7 +64,7 @@ class UserController extends Controller
                         'message' => 'This email address is already registered with another account.'
                     ], 422);
                 }
-                
+
                 return redirect()->back()
                     ->withErrors(['email' => 'This email address is already registered with another account.'])
                     ->withInput();
@@ -110,7 +110,7 @@ class UserController extends Controller
     public function confirmEmailChange(Request $request)
     {
         $pendingUpdate = Session::get('pending_user_update');
-        
+
         if (!$pendingUpdate) {
             return redirect()->route('user.details')
                 ->with('error', 'No pending email change found.');
@@ -119,7 +119,7 @@ class UserController extends Controller
         if ($request->input('confirm') === 'yes') {
             // إرسال رمز التحقق للإيميل الجديد
             $verificationCode = rand(100000, 999999);
-            
+
             Session::put('email_verification', [
                 'code' => $verificationCode,
                 'expires_at' => now()->addMinutes(5),
@@ -139,14 +139,16 @@ class UserController extends Controller
                 ], function ($message) use ($pendingUpdate) {
                     $message->to($pendingUpdate['email'])
                         ->subject('Email Verification - Account Update')
-                        ->from(config('mail.from.address', 'noreply@TechZonestore.com'), 
-                                config('mail.from.name', 'TechZone Store'));
+                        ->from(
+                            config('mail.from.address', 'noreply@TechZonestore.com'),
+                            config('mail.from.name', 'TechZone Store')
+                        );
                 });
 
 
                 return redirect()->route('user.verify.email.form')
                     ->with('success', 'Verification code sent to your new email address: ' . $pendingUpdate['email']);
-                    
+
             } catch (\Exception $e) {
                 // تسجيل الخطأ للمراجعة
                 Log::error('Failed to send email verification', [
@@ -157,7 +159,7 @@ class UserController extends Controller
 
                 // عرض رسالة خطأ مفصلة للمطور
                 $errorMessage = 'Failed to send verification email. Error: ' . $e->getMessage();
-                
+
                 return redirect()->route('user.details')
                     ->with('error', $errorMessage);
             }
@@ -172,7 +174,7 @@ class UserController extends Controller
     public function showEmailVerificationForm()
     {
         $emailVerification = Session::get('email_verification');
-        
+
         if (!$emailVerification || now()->gt($emailVerification['expires_at'])) {
             Session::forget(['email_verification', 'pending_user_update']);
             return redirect()->route('user.details')
@@ -189,7 +191,7 @@ class UserController extends Controller
         ]);
 
         $emailVerification = Session::get('email_verification');
-        
+
         if (!$emailVerification || now()->gt($emailVerification['expires_at'])) {
             Session::forget(['email_verification', 'pending_user_update']);
             return redirect()->route('user.details')
@@ -204,7 +206,7 @@ class UserController extends Controller
         /** @var User $user */
         $user = Auth::user();
         $pendingUpdate = $emailVerification['pending_update'];
-        
+
         $user->update([
             'name' => $pendingUpdate['name'],
             'email' => $pendingUpdate['email'],
@@ -218,45 +220,47 @@ class UserController extends Controller
             ->with('success', 'Account details updated successfully! Your new email address has been verified.');
     }
 
-public function resendEmailVerification()
-{
-    $emailVerification = Session::get('email_verification');
-    
-    if (!$emailVerification) {
-        return redirect()->route('user.details')
-            ->with('error', 'No pending email verification found.');
+    public function resendEmailVerification()
+    {
+        $emailVerification = Session::get('email_verification');
+
+        if (!$emailVerification) {
+            return redirect()->route('user.details')
+                ->with('error', 'No pending email verification found.');
+        }
+
+        $newCode = rand(100000, 999999);
+        $emailVerification['code'] = $newCode;
+        $emailVerification['expires_at'] = now()->addMinutes(5);
+        Session::put('email_verification', $emailVerification);
+
+        $pendingUpdate = $emailVerification['pending_update'];
+
+        try {
+            Mail::send('emails.email_change_verification', [
+                'verificationCode' => $newCode,
+                'user' => Auth::user()
+            ], function ($message) use ($pendingUpdate) {
+                $message->to($pendingUpdate['email'])
+                    ->subject('Email Verification - Account Update (Resend)')
+                    ->from(
+                        config('mail.from.address', 'noreply@TechZonestore.com'),
+                        config('mail.from.name', 'TechZone Store')
+                    );
+            });
+
+            return back()->with('success', 'New verification code sent to your email: ' . $pendingUpdate['email']);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to resend email verification', [
+                'error' => $e->getMessage(),
+                'email' => $pendingUpdate['email'],
+                'user_id' => Auth::id()
+            ]);
+
+            return back()->with('error', 'Failed to send verification email. Error: ' . $e->getMessage());
+        }
     }
-
-    $newCode = rand(100000, 999999);
-    $emailVerification['code'] = $newCode;
-    $emailVerification['expires_at'] = now()->addMinutes(5);
-    Session::put('email_verification', $emailVerification);
-
-    $pendingUpdate = $emailVerification['pending_update'];
-
-    try {
-        Mail::send('emails.email_change_verification', [
-            'verificationCode' => $newCode,
-            'user' => Auth::user()
-        ], function ($message) use ($pendingUpdate) {
-            $message->to($pendingUpdate['email'])
-                   ->subject('Email Verification - Account Update (Resend)')
-                   ->from(config('mail.from.address', 'noreply@TechZonestore.com'), 
-                          config('mail.from.name', 'TechZone Store'));
-        });
-
-        return back()->with('success', 'New verification code sent to your email: ' . $pendingUpdate['email']);
-        
-    } catch (\Exception $e) {
-        Log::error('Failed to resend email verification', [
-            'error' => $e->getMessage(),
-            'email' => $pendingUpdate['email'],
-            'user_id' => Auth::id()
-        ]);
-
-        return back()->with('error', 'Failed to send verification email. Error: ' . $e->getMessage());
-    }
-}
 
     public function checkEmailAvailability(Request $request)
     {
@@ -348,7 +352,7 @@ public function resendEmailVerification()
             // اختبار إرسال إيميل بسيط
             Mail::raw('This is a test email from TechZone Store', function ($message) {
                 $message->to(Auth::user()->email)
-                       ->subject('Test Email Configuration');
+                    ->subject('Test Email Configuration');
             });
 
             return response()->json([
@@ -356,7 +360,7 @@ public function resendEmailVerification()
                 'message' => 'Test email sent successfully',
                 'config' => $config
             ]);
-            
+
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
